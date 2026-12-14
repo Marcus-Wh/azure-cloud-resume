@@ -8,6 +8,14 @@ on:
 
 permissions:
   contents: read
+  id-token: write          # required for OIDC federated login
+
+env:
+  STORAGE_ACCOUNT: marcuscloudresume
+  SITE_DIR: site           # only this folder is published
+  # Flip to "true" ONLY after every file the live site serves is committed
+  # under site/ (including certs/*.pdf). While "false", nothing is deleted.
+  PRUNE_STALE: "false"
 
 jobs:
   build-and-deploy:
@@ -17,19 +25,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Azure login
+      - name: Azure login (OIDC - no stored secret)
         uses: azure/login@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Upload site to $web
         run: |
           az storage blob upload-batch \
-            --account-name marcuscloudresume \
+            --account-name "$STORAGE_ACCOUNT" \
             --auth-mode login \
             --destination '$web' \
-            --source "${{ github.workspace }}" \
+            --source "$SITE_DIR" \
             --overwrite true
+
+      - name: Remove files deleted from the repo
+        if: env.PRUNE_STALE == 'true'
+        run: |
+          az storage blob list \
+            --account-name "$STORAGE_ACCOUNT" --auth-mode login \
+            --container-name '$web' --query "[].name" -o tsv | sort > /tmp/remote.txt
+          (cd "$SITE_DIR" && find . -type f -printf '%P\n') | sort > /tmp/local.txt
+          comm -23 /tmp/remote.txt /tmp/local.txt > /tmp/stale.txt
+          if [ -s /tmp/stale.txt ]; then
+            cat /tmp/stale.txt
+            while read -r blob; do
+              az storage blob delete --account-name "$STORAGE_ACCOUNT" \
+                --auth-mode login --container-name '$web' --name "$blob"
+            done < /tmp/stale.txt
+          else
+            echo "No stale blobs."
+          fi
 
       - name: Logout
         run: az logout || true

@@ -78,9 +78,12 @@ The website is automatically deployed using **GitHub Actions**.
 Whenever changes are pushed to the `main` branch:
 
 1. GitHub Actions workflow runs
-2. The workflow logs into Azure
-3. The site files are uploaded to the Azure Storage `$web` container
+2. The workflow authenticates to Azure via OIDC federated identity (no stored secret)
+3. The contents of `site/` are uploaded to the Azure Storage `$web` container
 4. The updated site becomes live
+
+Only `site/` is published. The README, workflow and git metadata stay out of the
+web container.
 
 Deployment workflow:
 Local Development
@@ -99,22 +102,20 @@ Live Website Update
 
 # Project Structure
 .
-├── index.html
-├── style.css
-├── script.js
+├── site/                  <- everything here is published to $web
+│   ├── index.html
+│   ├── style.css
+│   ├── script.js
+│   ├── assets/
+│   │   └── Marcus-White-CV.pdf
+│   └── certs/
+│       └── *.pdf
 │
-├── assets
-│ └── Marcus-White-CV.pdf
-│
-├── certs
-│ ├── comptia-a-plus.pdf
-│ ├── comptia-network-plus.pdf
-│ ├── comptia-security-plus.pdf
-│ └── linux-essentials.pdf
-│
-└── .github
-└── workflows
-└── deploy.yml
+├── .gitignore
+├── README.md              <- not published
+└── .github/
+    └── workflows/
+        └── deploy.yml     <- not published
 
 ---
 
@@ -133,7 +134,7 @@ Live Website Update
 
 Planned upgrades for the portfolio:
 
-- Azure Functions visitor counter
+- Azure Functions visitor counter (HTTP trigger + Table Storage)
 - Azure Table Storage analytics
 - Custom domain
 - Infrastructure diagram
