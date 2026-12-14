@@ -116,6 +116,51 @@
     </table>
   </section>
 
+  <section id="projects">
+    <h2>Projects</h2>
+
+    <article class="project">
+      <h3>Fleet Monkey</h3>
+      <p class="project-line">Desktop app for small fleet shops. Electron, vanilla JavaScript, no backend.</p>
+      <div class="prose">
+        <p>
+          Service records, California CHP 108 BIT inspections, per-unit
+          maintenance trackers and defect tracking, built for the kind of shop
+          I spent twelve years in. There is no server and no database: records
+          write out as auto-filed PDFs into whatever folder the shop already
+          syncs, and every machine running the app stays in step through plain
+          JSON with atomic writes, which is what makes it safe on top of
+          OneDrive or a network share. Daily snapshot backups, in-app updates
+          from the shared folder, drafts that survive a crash.
+        </p>
+      </div>
+      <dl class="spec-rows tight">
+        <div><dt>Stack</dt><dd>Electron, vanilla JS, Node</dd></div>
+        <div><dt>Repository</dt><dd><a href="https://github.com/Marcus-Wh/fleet-monkey" rel="noopener" target="_blank">github.com/Marcus-Wh/fleet-monkey</a></dd></div>
+      </dl>
+    </article>
+
+    <article class="project">
+      <h3>career-agent</h3>
+      <p class="project-line">Job search tool that ranks listings against a profile. Python and Electron.</p>
+      <div class="prose">
+        <p>
+          Pulls listings from the Adzuna and JSearch APIs, embeds both the
+          listing and my own profile with OpenAI embeddings, then scores each
+          job from 0 to 100 on semantic similarity combined with certification
+          matches, title relevance, location preference and a salary floor.
+          Everything stays local in SQLite. There is a Typer CLI for the
+          scoring runs and an Electron front end for reviewing and dismissing
+          what comes back.
+        </p>
+      </div>
+      <dl class="spec-rows tight">
+        <div><dt>Stack</dt><dd>Python, Typer, httpx, SQLite, OpenAI embeddings, Electron</dd></div>
+        <div><dt>Repository</dt><dd><a href="https://github.com/Marcus-Wh/Career-Agent" rel="noopener" target="_blank">github.com/Marcus-Wh/Career-Agent</a></dd></div>
+      </dl>
+    </article>
+  </section>
+
   <section id="build">
     <h2>How this site is built</h2>
     <div class="prose">

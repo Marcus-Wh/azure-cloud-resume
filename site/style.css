@@ -199,6 +199,32 @@ h2 {
 
 .spec-rows dd { margin: 0; }
 
+/* ---------------------------------------------------------- projects */
+
+.project { padding-bottom: 30px; }
+.project + .project {
+  border-top: 1px solid var(--rule);
+  padding-top: 28px;
+}
+.project:last-child { padding-bottom: 0; }
+
+.project h3 {
+  font-size: 1.22rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  margin: 0;
+}
+
+.project-line {
+  margin: 5px 0 16px;
+  font-size: 0.92rem;
+  color: var(--steel);
+  max-width: var(--measure);
+}
+
+.spec-rows.tight { margin-top: 16px; }
+.spec-rows.tight > div { padding: 8px 0; }
+
 /* ---------------------------------------------------------- diagram */
 
 .diagram {

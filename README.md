@@ -135,10 +135,7 @@ Live Website Update
 Planned upgrades for the portfolio:
 
 - Azure Functions visitor counter (HTTP trigger + Table Storage)
-- Azure Table Storage analytics
 - Custom domain
-- Infrastructure diagram
-- Project showcase cards
 - Terraform infrastructure deployment
 
 ---
