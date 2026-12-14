@@ -15,7 +15,7 @@ env:
   SITE_DIR: site           # only this folder is published
   # Flip to "true" ONLY after every file the live site serves is committed
   # under site/ (including certs/*.pdf). While "false", nothing is deleted.
-  PRUNE_STALE: "false"
+  PRUNE_STALE: "true"
 
 jobs:
   build-and-deploy:
