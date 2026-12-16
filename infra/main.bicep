@@ -4,8 +4,12 @@
 //   api storage    private account for the Function host, its deployment
 //                  package and the visitor counter table
 //   function app   Flex Consumption, Node 22, one HTTP function
-//   monitoring     Log Analytics + workspace-based Application Insights
+//   monitoring     Log Analytics + workspace-based Application Insights,
+//                  availability alert and KQL workbook (modules/monitoring.bicep)
+//   governance     built-in Azure Policy assignments (modules/governance.bicep)
 //   budget         optional cost alert on the resource group
+//
+// Defender for Cloud is subscription scope and lives in defender.bicep.
 //
 // No keys or connection strings anywhere. Every hop authenticates with
 // Entra ID: the Function uses its system-assigned managed identity, and the
@@ -63,6 +67,15 @@ param budgetContactEmails array = []
 
 @description('First day of the budget period. Must be the first of a month.')
 param budgetStartDate string = '${utcNow('yyyy-MM')}-01'
+
+@description('Email for availability alerts. Set RESUME_ALERT_EMAIL before deploying (see main.bicepparam); empty means alerts show in the portal only.')
+param alertEmail string = ''
+
+@description('Regions the allowed-locations policy permits in this resource group. Must include every region already in use, or redeploys of those resources are denied.')
+param allowedLocations array = [location]
+
+@description('Assign the Azure Policy definitions in modules/governance.bicep.')
+param enableGovernance bool = true
 
 param tags object = {
   project: 'cloud-resume'
@@ -255,6 +268,9 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'APPLICATIONINSIGHTS_AUTHENTICATION_STRING', value: 'Authorization=AAD' }
         { name: 'VISITOR_TABLE_ENDPOINT', value: apiStorage.properties.primaryEndpoints.table }
         { name: 'VISITOR_TABLE_NAME', value: visitorTableName }
+        // Read by the availabilityProbe function. The API URL comes from the
+        // platform's WEBSITE_HOSTNAME, so it isn't set here.
+        { name: 'SITE_URL', value: siteStorage.properties.primaryEndpoints.web }
       ]
     }
   }
@@ -310,6 +326,28 @@ resource deployerFunctionPublish 'Microsoft.Authorization/roleAssignments@2022-0
   }
 }
 
+// ---------------------------------------------------------------- monitoring and governance
+
+module monitoring 'modules/monitoring.bicep' = {
+  name: 'monitoring'
+  params: {
+    location: location
+    appInsightsName: appInsights.name
+    alertEmail: alertEmail
+    namePrefix: namePrefix
+    tags: tags
+  }
+}
+
+module governance 'modules/governance.bicep' = if (enableGovernance) {
+  name: 'governance'
+  params: {
+    allowedLocations: allowedLocations
+    siteStorageAccountName: siteStorage.name
+    namePrefix: namePrefix
+  }
+}
+
 // ---------------------------------------------------------------- budget
 
 resource budget 'Microsoft.Consumption/budgets@2024-08-01' = if (!empty(budgetContactEmails)) {
@@ -344,3 +382,4 @@ output siteUrl string = siteStorage.properties.primaryEndpoints.web
 output functionAppName string = functionApp.name
 output visitorApiUrl string = 'https://${functionApp.properties.defaultHostName}/api/visitors'
 output apiStorageAccountName string = apiStorage.name
+output workbookId string = monitoring.outputs.workbookId

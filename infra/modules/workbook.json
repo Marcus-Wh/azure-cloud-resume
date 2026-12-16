@@ -1,0 +1,157 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Cloud resume: traffic and health\nVisits come from the `Visitor counted` trace the API writes on each counted visit (one per browser session). Latency and errors come from the Function's request telemetry for the `visitors` endpoint. Availability comes from the `availabilityProbe` function, which checks the site and the API every 5 minutes."
+      },
+      "name": "intro"
+    },
+    {
+      "type": 9,
+      "name": "parameters",
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "parameters": [
+          {
+            "id": "8f4d1f39-5f0e-4c47-9a4e-6c1b8b6f2a10",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 2592000000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 2592000000
+                },
+                {
+                  "durationMs": 7776000000
+                }
+              ],
+              "allowCustom": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let visits = traces | where message startswith \"Visitor counted\" | count | extend Metric = \"Visits\";\nlet total = traces | where message startswith \"Visitor counted\" | summarize arg_max(timestamp, message) | project Count = toint(extract(@\"(\\d+)$\", 1, message)) | extend Metric = \"All-time count\";\nlet p95 = requests | where name == \"visitors\" | summarize Count = toint(percentile(duration, 95)) | extend Metric = \"API p95 (ms)\";\nlet errs = requests | where name == \"visitors\" | summarize Count = countif(success == false) | extend Metric = \"Failed API calls\";\nlet avail = availabilityResults | summarize Count = toint(round(100.0 * countif(success == true) / count(), 0)) | extend Metric = \"Availability %\";\nunion visits, total, p95, errs, avail\n| project Metric, Count",
+        "size": 3,
+        "title": "Summary",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "tiles",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Metric",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Count",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 17,
+              "options": {
+                "maximumSignificantDigits": 4
+              }
+            }
+          },
+          "showBorder": true
+        }
+      },
+      "name": "tiles"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where message startswith \"Visitor counted\"\n| summarize Visits = count() by bin(timestamp, 1d)\n| order by timestamp asc",
+        "size": 0,
+        "title": "Visits per day",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "barchart"
+      },
+      "name": "visits-per-day"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "requests\n| where name == \"visitors\"\n| summarize p50 = percentile(duration, 50), p95 = percentile(duration, 95), max = max(duration) by bin(timestamp, 1h)\n| order by timestamp asc",
+        "size": 0,
+        "title": "Visitor API latency (ms)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "timechart"
+      },
+      "name": "latency"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "requests\n| where name == \"visitors\"\n| summarize Calls = count(), Failed = countif(success == false) by bin(timestamp, 1h)\n| order by timestamp asc",
+        "size": 0,
+        "title": "Visitor API calls and failures",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "timechart"
+      },
+      "name": "errors"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "availabilityResults\n| summarize Availability = round(100.0 * countif(success == true) / count(), 1) by bin(timestamp, 1h), name\n| order by timestamp asc",
+        "size": 0,
+        "title": "Availability by check (%)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "timechart"
+      },
+      "name": "availability"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "union\n  (availabilityResults | where success == false | project timestamp, Source = strcat(\"probe: \", name), Detail = message),\n  (requests | where name == \"visitors\" and success == false | project timestamp, Source = \"api request\", Detail = strcat(\"HTTP \", resultCode, \" in \", round(duration, 0), \" ms\")),\n  (exceptions | project timestamp, Source = strcat(\"exception: \", operation_Name), Detail = outerMessage)\n| order by timestamp desc\n| take 50",
+        "size": 0,
+        "title": "Recent failures",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      },
+      "name": "recent-failures"
+    }
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

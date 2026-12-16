@@ -30,9 +30,13 @@ app.http('visitors', {
   route: 'visitors',
   handler: async (request, context) => {
     try {
-      const count = request.method === 'POST'
+      const isVisit = request.method === 'POST';
+      const count = isVisit
         ? await incrementCount(tableClient())
         : await getCount(tableClient());
+      // One trace per counted visit. The workbook charts visits per day from
+      // these, which keeps the availability probe's GETs out of the numbers.
+      if (isVisit) context.log(`Visitor counted: ${count}`);
       return {
         status: 200,
         jsonBody: { count },

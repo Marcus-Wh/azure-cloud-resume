@@ -11,3 +11,12 @@ param deployPrincipalId = ''
 // Add your address to get an email at 80% of the monthly budget.
 param budgetContactEmails = []
 param monthlyBudget = 5
+
+// Availability alerts and Defender notifications go here. Read from the
+// environment so the address never lands in the repo:
+//   $env:RESUME_ALERT_EMAIL = 'you@example.com'
+param alertEmail = readEnvironmentVariable('RESUME_ALERT_EMAIL', '')
+
+// Every region a resource in cloud-labs lives in today. The allowed-locations
+// policy denies anything else, including updates to a resource outside it.
+param allowedLocations = ['westus2']
