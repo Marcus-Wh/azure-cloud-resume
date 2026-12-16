@@ -25,6 +25,11 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css">
+
+<!-- Visitor counter API. Empty = counter stays hidden. Fill in with the
+     visitorApiUrl output from infra/main.bicep once the Function is live. -->
+<meta name="visitor-api" content="">
+<script src="script.js" defer></script>
 </head>
 <body>
 
@@ -257,6 +262,10 @@
   </section>
 
   <footer class="colophon">
+    <p class="stat" id="visits" hidden>
+      <span class="stat-label">Visitors</span>
+      <span class="stat-value" id="visit-count"></span>
+    </p>
     <p class="colophon-note">
       Built and deployed by the pipeline described above.
       <a href="https://github.com/Marcus-Wh/azure-cloud-resume" rel="noopener" target="_blank">Source</a>
