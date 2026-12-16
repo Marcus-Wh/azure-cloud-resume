@@ -170,17 +170,22 @@
     <h2>How this site is built</h2>
     <div class="prose">
       <p>
-        Two paths run through it. A visitor loads the site from a static
-        website container in Azure Storage. Separately, a push to
-        <code>main</code> triggers a GitHub Actions workflow that writes into
-        that same container.
+        A visitor loads the page from a static website container in Azure
+        Storage. The page then calls a small Azure Function that counts the
+        visit in Table Storage, signing in with its managed identity rather
+        than a key. Application Insights collects the Function's telemetry,
+        along with results from a probe that checks the site and the API every
+        five minutes, and emails me if either one goes down. Azure Policy and
+        Defender for Cloud watch the resource group for drift. A push to
+        <code>main</code> runs one of two GitHub Actions workflows, which deploy
+        with a short-lived token from Entra ID.
       </p>
     </div>
 
     <figure class="diagram">
-      <svg viewBox="0 0 660 274" role="img" aria-labelledby="dgTitle dgDesc">
-        <title id="dgTitle">Request and deployment paths</title>
-        <desc id="dgDesc">A visitor's browser loads the static site from an Azure Storage container. Separately, a push to main runs GitHub Actions, which authenticates to Azure with a federated token from Entra ID and uploads to the same container.</desc>
+      <svg viewBox="0 0 680 480" role="img" aria-labelledby="dgTitle dgDesc">
+        <title id="dgTitle">Request, monitoring and deployment paths</title>
+        <desc id="dgDesc">A visitor's browser loads the static site from an Azure Storage container and calls an Azure Function, which updates a visitor count in Table Storage using its managed identity. The Function sends telemetry to Application Insights, which also receives results from an availability probe and triggers an email alert rule. Azure Policy and Defender for Cloud govern the resource group. A push to main runs GitHub Actions, which gets a federated token from Entra ID and deploys the site and the API.</desc>
 
         <g class="dg-label"><text x="0" y="14">Request path</text></g>
 
@@ -192,46 +197,91 @@
         <text class="dg-t" x="242" y="56">Azure Storage</text>
         <text class="dg-s" x="242" y="76">$web static site</text>
 
+        <g class="dg-box"><rect x="226" y="118" width="190" height="62" rx="2"/></g>
+        <text class="dg-t" x="242" y="144">Azure Functions</text>
+        <text class="dg-s" x="242" y="164">visitor counter API</text>
+
+        <g class="dg-box"><rect x="472" y="118" width="180" height="62" rx="2"/></g>
+        <text class="dg-t" x="488" y="144">Table Storage</text>
+        <text class="dg-s" x="488" y="164">via managed identity</text>
+
         <g class="dg-line">
           <path d="M170 61 H218"/>
           <path class="dg-head" d="M212 55 l8 6 -8 6"/>
+          <path d="M85 92 V149 H218"/>
+          <path class="dg-head" d="M212 143 l8 6 -8 6"/>
+          <path d="M416 149 H464"/>
+          <path class="dg-head" d="M458 143 l8 6 -8 6"/>
+          <path d="M321 180 V226"/>
+          <path class="dg-head" d="M315 220 l6 8 6 -8"/>
         </g>
 
-        <g class="dg-label"><text x="0" y="182">Deploy path</text></g>
+        <g class="dg-label"><text x="0" y="214">Monitor and govern</text></g>
 
-        <g class="dg-box"><rect x="0" y="198" width="170" height="62" rx="2"/></g>
-        <text class="dg-t" x="16" y="224">git push</text>
-        <text class="dg-s" x="16" y="244">branch main</text>
+        <g class="dg-box"><rect x="0" y="230" width="170" height="62" rx="2"/></g>
+        <text class="dg-t" x="16" y="256">Availability probe</text>
+        <text class="dg-s" x="16" y="276">every 5 minutes</text>
 
-        <g class="dg-box"><rect x="226" y="198" width="190" height="62" rx="2"/></g>
-        <text class="dg-t" x="242" y="224">GitHub Actions</text>
-        <text class="dg-s" x="242" y="244">deploy.yml</text>
+        <g class="dg-box"><rect x="226" y="230" width="190" height="62" rx="2"/></g>
+        <text class="dg-t" x="242" y="256">App Insights</text>
+        <text class="dg-s" x="242" y="276">logs, KQL workbook</text>
 
-        <g class="dg-box dg-box-key"><rect x="472" y="198" width="180" height="62" rx="2"/></g>
-        <text class="dg-t" x="488" y="224">Entra ID</text>
-        <text class="dg-s" x="488" y="244">federated token</text>
+        <g class="dg-box"><rect x="472" y="230" width="180" height="62" rx="2"/></g>
+        <text class="dg-t" x="488" y="256">Alert rule</text>
+        <text class="dg-s" x="488" y="276">emails on outage</text>
 
         <g class="dg-line">
-          <path d="M170 229 H218"/><path d="M416 229 H464"/>
-          <path class="dg-head" d="M212 223 l8 6 -8 6"/>
-          <path class="dg-head" d="M458 223 l8 6 -8 6"/>
-          <path d="M562 198 V152 H321 V98"/>
-          <path class="dg-head" d="M315 104 l6 -8 6 8"/>
+          <path d="M170 261 H218"/>
+          <path class="dg-head" d="M212 255 l8 6 -8 6"/>
+          <path d="M416 261 H464"/>
+          <path class="dg-head" d="M458 255 l8 6 -8 6"/>
         </g>
-        <text class="dg-s" x="352" y="145">uploads to $web</text>
+
+        <g class="dg-box"><rect x="0" y="314" width="652" height="54" rx="2"/></g>
+        <text class="dg-t" x="16" y="337">Azure Policy and Defender for Cloud</text>
+        <text class="dg-s" x="16" y="356">allowed regions (deny) · HTTPS, TLS 1.2, no shared keys (audit) · free CSPM</text>
+
+        <g class="dg-label"><text x="0" y="398">Deploy path</text></g>
+
+        <g class="dg-box"><rect x="0" y="414" width="170" height="62" rx="2"/></g>
+        <text class="dg-t" x="16" y="440">git push</text>
+        <text class="dg-s" x="16" y="460">branch main</text>
+
+        <g class="dg-box"><rect x="226" y="414" width="190" height="62" rx="2"/></g>
+        <text class="dg-t" x="242" y="440">GitHub Actions</text>
+        <text class="dg-s" x="242" y="460">site + API workflows</text>
+
+        <g class="dg-box dg-box-key"><rect x="472" y="414" width="180" height="62" rx="2"/></g>
+        <text class="dg-t" x="488" y="440">Entra ID</text>
+        <text class="dg-s" x="488" y="460">federated token</text>
+
+        <g class="dg-line">
+          <path d="M170 445 H218"/><path d="M416 445 H464"/>
+          <path class="dg-head" d="M212 439 l8 6 -8 6"/>
+          <path class="dg-head" d="M458 439 l8 6 -8 6"/>
+          <path d="M652 445 H668 V61 H424"/>
+          <path class="dg-head" d="M430 55 l-8 6 8 6"/>
+        </g>
+        <text class="dg-s" x="472" y="54">uploads site to $web</text>
       </svg>
       <figcaption>
-        The deploy path writes into the same container the request path reads
-        from. Entra ID issues a short-lived token per run, so nothing long-lived
-        is stored in GitHub.
+        Nothing in the diagram holds a password or key. The Function reaches
+        its table with a managed identity, and each pipeline run gets a
+        short-lived token from Entra ID. The API workflow publishes the
+        Function the same way. The whole stack is defined in Bicep
+        and runs for $0 a month.
       </figcaption>
     </figure>
 
     <dl class="spec-rows">
       <div><dt>Hosting</dt><dd>Azure Storage static website</dd></div>
-      <div><dt>Pipeline</dt><dd>GitHub Actions on push to <code>main</code></dd></div>
+      <div><dt>API</dt><dd>Azure Functions (Flex Consumption, Node 22) and Table Storage</dd></div>
+      <div><dt>Monitoring</dt><dd>Application Insights, an availability probe every 5 minutes, a metric alert to email, and a KQL workbook</dd></div>
+      <div><dt>Governance</dt><dd>Built-in Azure Policy at the resource group, Defender for Cloud free tier</dd></div>
+      <div><dt>Infrastructure</dt><dd>Bicep, previewed with what-if before every deploy</dd></div>
+      <div><dt>Pipelines</dt><dd>GitHub Actions on push to <code>main</code>, one for the site and one for the API</dd></div>
       <div><dt>Pipeline auth</dt><dd>OIDC federated identity. No stored secret, no service principal password.</dd></div>
-      <div><dt>Permissions</dt><dd>Storage Blob Data Contributor, scoped to the one storage account</dd></div>
+      <div><dt>Permissions</dt><dd>One role per identity at the narrowest scope: blob write on the site account, publish on the Function, read/write on one table</dd></div>
       <div><dt>Source</dt><dd><a href="https://github.com/Marcus-Wh/azure-cloud-resume" rel="noopener" target="_blank">github.com/Marcus-Wh/azure-cloud-resume</a></dd></div>
     </dl>
   </section>
@@ -239,10 +289,10 @@
   <section id="skills">
     <h2>Skills</h2>
     <dl class="spec-rows">
-      <div><dt>Cloud</dt><dd>Azure compute, storage, virtual networking, Entra ID, RBAC, Azure Monitor</dd></div>
+      <div><dt>Cloud</dt><dd>Azure compute, storage, virtual networking, Entra ID, RBAC, Azure Monitor, Azure Policy</dd></div>
       <div><dt>Networking</dt><dd>TCP/IP, subnetting, DNS, DHCP, VPN, routing and switching, VLAN segmentation</dd></div>
       <div><dt>Systems</dt><dd>Linux, Windows Server, Proxmox, Docker</dd></div>
-      <div><dt>Automation</dt><dd>PowerShell, Bash, Python, Azure CLI, Bicep</dd></div>
+      <div><dt>Automation</dt><dd>PowerShell, Bash, Python, Azure CLI, Bicep, KQL</dd></div>
       <div><dt>Security</dt><dd>Least-privilege RBAC, network security groups, federated identity</dd></div>
       <div><dt>Practice</dt><dd>Git, GitHub Actions, infrastructure documentation, ITIL service management</dd></div>
     </dl>
