@@ -28,6 +28,9 @@ param siteStorageAccountName string = 'marcuscloudresume'
 @allowed(['Standard_LRS', 'Standard_GRS', 'Standard_RAGRS', 'Standard_ZRS'])
 param siteStorageSku string = 'Standard_LRS'
 
+@description('Tags on the existing site account. Kept as they are today, so the deploy doesn\'t strip the Cloud Shell tag.')
+param siteTags object = { 'ms-resource-usage': 'azure-cloud-shell' }
+
 @description('Short prefix for the new API resources.')
 @maxLength(12)
 param namePrefix string = 'resume'
@@ -82,7 +85,7 @@ var roles = {
   storageTableDataContributor: '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3'
   monitoringMetricsPublisher: '3913510d-42f4-4e42-8a64-420c390055eb'
   storageBlobDataContributor: 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
-  websiteContributor: 'de139f84-1756-47ae-9be6-808fbbbdf4ae'
+  websiteContributor: 'de139f84-1756-47ae-9be6-808fbbe84772'
 }
 
 // ---------------------------------------------------------------- site storage
@@ -96,7 +99,7 @@ var roles = {
 resource siteStorage 'Microsoft.Storage/storageAccounts@2024-01-01' = {
   name: siteStorageAccountName
   location: location
-  tags: tags
+  tags: siteTags
   kind: 'StorageV2'
   sku: { name: siteStorageSku }
   properties: {
@@ -106,10 +109,9 @@ resource siteStorage 'Microsoft.Storage/storageAccounts@2024-01-01' = {
     // $web is served by the static website endpoint, which ignores this.
     // It only stops anonymous reads through the blob endpoint.
     allowBlobPublicAccess: false
-    // Deploys and admin both use Entra ID (--auth-mode login), so account
-    // keys have no job left to do.
-    allowSharedKeyAccess: false
-    defaultToOAuthAuthentication: true
+    // Stays on: this account also hosts the Cloud Shell file share, which
+    // mounts with the account key. Deploys still use Entra ID (--auth-mode login).
+    allowSharedKeyAccess: true
   }
 }
 

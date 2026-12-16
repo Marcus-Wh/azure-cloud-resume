@@ -48,7 +48,7 @@ The count is one entity in one table. Incrementing it is a read-modify-write, an
 |---|---|
 | OIDC federation for both pipelines | No client secret exists to leak or rotate. Entra trusts only `repo:Marcus-Wh/azure-cloud-resume:ref:refs/heads/main`. |
 | One role per identity, narrowest scope | Pipeline: blob write on the site account, publish on the function app. Function: Table Data Contributor on the `visitors` table itself, not the account. |
-| `allowSharedKeyAccess: false` on both storage accounts | Everything authenticates with Entra ID, so account keys only add risk. |
+| `allowSharedKeyAccess: false` on the API storage account | The Function and the pipeline use Entra ID only. The site account keeps keys on because it also hosts the Cloud Shell file share, which mounts with the key. |
 | App Insights `DisableLocalAuth` | Telemetry needs the app's Entra token, so a leaked connection string can't write junk into it. |
 | CORS limited to the site origin | Browsers on other sites can't call the API. |
 | Only `site/` is published | The repo's `.git/`, workflows and README never reach the public container. |
