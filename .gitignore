@@ -3,3 +3,5 @@ Thumbs.db
 *.swp
 .vscode/
 finish-setup.ps1
+node_modules/
+local.settings.json
