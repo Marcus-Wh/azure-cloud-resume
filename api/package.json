@@ -1,0 +1,20 @@
+{
+  "name": "resume-visitor-api",
+  "version": "1.0.0",
+  "description": "Visitor counter for the cloud resume site. HTTP-triggered Azure Function backed by Table Storage.",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/functions/*.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/data-tables": "^13.3.2",
+    "@azure/functions": "^4.17.1",
+    "@azure/identity": "^4.14.1"
+  }
+}

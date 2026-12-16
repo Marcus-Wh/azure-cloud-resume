@@ -1,0 +1,13 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "VISITOR_TABLE_ENDPOINT": "http://127.0.0.1:10002/devstoreaccount1",
+    "VISITOR_TABLE_NAME": "visitors",
+    "VISITOR_TABLE_CONNECTION_STRING": "UseDevelopmentStorage=true"
+  },
+  "Host": {
+    "CORS": "http://localhost:8080"
+  }
+}
