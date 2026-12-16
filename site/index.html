@@ -175,7 +175,7 @@
         visit in Table Storage, signing in with its managed identity rather
         than a key. Application Insights collects the Function's telemetry,
         along with results from a probe that checks the site and the API every
-        five minutes, and emails me if either one goes down. Azure Policy and
+        five minutes, and raises an alert if either one goes down. Azure Policy and
         Defender for Cloud watch the resource group for drift. A push to
         <code>main</code> runs one of two GitHub Actions workflows, which deploy
         with a short-lived token from Entra ID.
@@ -185,7 +185,7 @@
     <figure class="diagram">
       <svg viewBox="0 0 680 480" role="img" aria-labelledby="dgTitle dgDesc">
         <title id="dgTitle">Request, monitoring and deployment paths</title>
-        <desc id="dgDesc">A visitor's browser loads the static site from an Azure Storage container and calls an Azure Function, which updates a visitor count in Table Storage using its managed identity. The Function sends telemetry to Application Insights, which also receives results from an availability probe and triggers an email alert rule. Azure Policy and Defender for Cloud govern the resource group. A push to main runs GitHub Actions, which gets a federated token from Entra ID and deploys the site and the API.</desc>
+        <desc id="dgDesc">A visitor's browser loads the static site from an Azure Storage container and calls an Azure Function, which updates a visitor count in Table Storage using its managed identity. The Function sends telemetry to Application Insights, which also receives results from an availability probe and triggers an alert rule. Azure Policy and Defender for Cloud govern the resource group. A push to main runs GitHub Actions, which gets a federated token from Entra ID and deploys the site and the API.</desc>
 
         <g class="dg-label"><text x="0" y="14">Request path</text></g>
 
@@ -228,7 +228,7 @@
 
         <g class="dg-box"><rect x="472" y="230" width="180" height="62" rx="2"/></g>
         <text class="dg-t" x="488" y="256">Alert rule</text>
-        <text class="dg-s" x="488" y="276">emails on outage</text>
+        <text class="dg-s" x="488" y="276">fires on outage</text>
 
         <g class="dg-line">
           <path d="M170 261 H218"/>
@@ -276,7 +276,7 @@
     <dl class="spec-rows">
       <div><dt>Hosting</dt><dd>Azure Storage static website</dd></div>
       <div><dt>API</dt><dd>Azure Functions (Flex Consumption, Node 22) and Table Storage</dd></div>
-      <div><dt>Monitoring</dt><dd>Application Insights, an availability probe every 5 minutes, a metric alert to email, and a KQL workbook</dd></div>
+      <div><dt>Monitoring</dt><dd>Application Insights, an availability probe every 5 minutes, a metric alert, and a KQL workbook</dd></div>
       <div><dt>Governance</dt><dd>Built-in Azure Policy at the resource group, Defender for Cloud free tier</dd></div>
       <div><dt>Infrastructure</dt><dd>Bicep, previewed with what-if before every deploy</dd></div>
       <div><dt>Pipelines</dt><dd>GitHub Actions on push to <code>main</code>, one for the site and one for the API</dd></div>
